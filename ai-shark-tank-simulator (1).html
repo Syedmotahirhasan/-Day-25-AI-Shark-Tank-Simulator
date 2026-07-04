@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Shark Tank Simulator</title>
+<style>
+  :root{
+    --ink:#eef3f2;
+    --deep:#04141a;
+    --deep2:#071f27;
+    --panel:#0c2a33;
+    --panel2:#0f3540;
+    --line:#1c4753;
+    --gold:#e0a83d;
+    --gold-soft:#f1c877;
+    --teal:#2fb6a3;
+    --coral:#e85d4e;
+    --muted:#8fb4bb;
+    --serif:'Iowan Old Style','Palatino Linotype',Georgia,serif;
+    --sans:'Segoe UI',ui-sans-serif,Arial,sans-serif;
+    --mono:'SFMono-Regular',Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #103642 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #0d2a33 0%, transparent 55%),
+      var(--deep);
+    color:var(--ink);
+    font-family:var(--sans);
+    min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:32px 20px 80px;}
+  header.hero{
+    text-align:center;
+    padding:36px 10px 30px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--gold-soft);
+    margin-bottom:14px;
+  }
+  h1.title{
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:clamp(34px,6vw,54px);
+    margin:0 0 10px;
+    line-height:1.05;
+    background:linear-gradient(180deg,#fff, #cfe9e4 65%, var(--gold-soft));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .sub{color:var(--muted);font-size:15px;max-width:560px;margin:0 auto;}
+  .fin-line{
+    width:90px;height:2px;margin:22px auto 0;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:26px;
+    margin-bottom:22px;
+    box-shadow:0 20px 40px -20px rgba(0,0,0,.6);
+  }
+  .card h2{
+    font-family:var(--serif);
+    font-size:22px;
+    margin:0 0 4px;
+    color:#fff;
+  }
+  .card .desc{color:var(--muted);font-size:13.5px;margin-bottom:20px;}
+
+  label{display:block;font-size:12.5px;color:var(--gold-soft);margin:14px 0 6px;font-family:var(--mono);letter-spacing:.03em;text-transform:uppercase;}
+  input[type=text],input[type=number],textarea{
+    width:100%;
+    background:#06181e;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 12px;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:14.5px;
+    resize:vertical;
+  }
+  input:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:640px){.row2{grid-template-columns:1fr;}}
+
+  .btn{
+    appearance:none;border:none;cursor:pointer;
+    font-family:var(--sans);font-weight:600;font-size:14.5px;
+    padding:12px 22px;border-radius:9px;
+    background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+    color:#25190a;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -6px rgba(224,168,61,.5);}
+  .btn.secondary{
+    background:transparent;border:1px solid var(--line);color:var(--ink);
+  }
+  .btn.secondary:hover{border-color:var(--teal);box-shadow:none;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+  .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22px;}
+
+  .hidden{display:none !important;}
+
+  /* Shark question cards */
+  .shark{
+    display:flex;gap:14px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px;
+    margin-bottom:14px;
+    background:#08222a;
+  }
+  .shark .avatar{
+    width:46px;height:46px;border-radius:50%;
+    flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;
+    background:radial-gradient(circle at 30% 30%, var(--teal), #0a4a44);
+    box-shadow:0 0 0 2px var(--line);
+  }
+  .shark .body{flex:1;}
+  .shark .name{font-weight:700;font-family:var(--serif);font-size:16px;color:#fff;}
+  .shark .role{font-size:11.5px;color:var(--gold-soft);font-family:var(--mono);letter-spacing:.03em;text-transform:uppercase;margin-bottom:8px;}
+  .shark .q{font-size:14px;color:#dfeceb;margin-bottom:10px;line-height:1.5;}
+  .shark textarea{min-height:64px;}
+
+  /* Scorecard */
+  .score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px;}
+  .score-item{
+    border:1px solid var(--line);border-radius:10px;padding:12px;background:#06181e;
+  }
+  .score-item .label{font-size:11.5px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px;}
+  .score-item .num{font-family:var(--serif);font-size:26px;color:var(--gold-soft);}
+  .bar-bg{height:6px;background:#123039;border-radius:4px;overflow:hidden;margin-top:8px;}
+  .bar-fill{height:6px;background:linear-gradient(90deg,var(--teal),var(--gold));}
+
+  .verdict-row{
+    display:flex;justify-content:space-between;align-items:center;
+    border-top:1px solid var(--line);padding:14px 0;
+    gap:12px;
+  }
+  .verdict-row:first-of-type{border-top:none;}
+  .verdict-row .who{display:flex;align-items:center;gap:10px;font-weight:600;}
+  .pill{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;
+    padding:5px 12px;border-radius:20px;
+  }
+  .pill.in{background:rgba(47,182,163,.18);color:var(--teal);border:1px solid rgba(47,182,163,.4);}
+  .pill.out{background:rgba(232,93,78,.15);color:var(--coral);border:1px solid rgba(232,93,78,.4);}
+  .reason{color:var(--muted);font-size:13px;margin-top:4px;max-width:420px;}
+
+  .big-verdict{
+    text-align:center;padding:26px 10px;border-radius:12px;
+    background:linear-gradient(160deg,#0d3038,#0a2129);
+    border:1px solid var(--line);
+  }
+  .big-verdict .headline{font-family:var(--serif);font-size:26px;margin-bottom:6px;}
+  .big-verdict .sub2{color:var(--muted);font-size:13.5px;}
+  .metrics{display:flex;justify-content:center;gap:34px;margin-top:18px;flex-wrap:wrap;}
+  .metrics .m{text-align:center;}
+  .metrics .m .v{font-family:var(--serif);font-size:24px;color:var(--gold-soft);}
+  .metrics .m .l{font-size:11px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.03em;}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);}
+  th{color:var(--gold-soft);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;}
+  tr:hover td{background:#0a2530;}
+
+  .step-track{display:flex;gap:6px;justify-content:center;margin-bottom:26px;}
+  .step-dot{width:8px;height:8px;border-radius:50%;background:var(--line);}
+  .step-dot.active{background:var(--gold);}
+  .step-dot.done{background:var(--teal);}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px;}
+  .empty{color:var(--muted);font-size:13.5px;text-align:center;padding:20px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Investor Simulation Engine</div>
+    <h1 class="title">AI Shark Tank Simulator</h1>
+    <p class="sub">Pitch your startup to five AI sharks. Answer their questions, survive the scorecard, and walk away with a valuation, a funding recommendation — and maybe a deal.</p>
+    <div class="fin-line"></div>
+  </header>
+
+  <div class="step-track" id="stepTrack"></div>
+
+  <!-- STEP 1: FORM -->
+  <section class="card" id="step-form">
+    <h2>Enter Your Startup</h2>
+    <div class="desc">Give the sharks something real to dig into. The more specific, the sharper their questions.</div>
+
+    <div class="row2">
+      <div>
+        <label>Startup Name</label>
+        <input type="text" id="f_name" placeholder="e.g. Doubtly">
+      </div>
+      <div>
+        <label>One-line Tagline</label>
+        <input type="text" id="f_tagline" placeholder="e.g. AI exam prep in Hinglish">
+      </div>
+    </div>
+
+    <label>The Problem</label>
+    <textarea id="f_problem" rows="2" placeholder="What painful problem are you solving, and for whom?"></textarea>
+
+    <label>Your Solution</label>
+    <textarea id="f_solution" rows="2" placeholder="What does your product actually do?"></textarea>
+
+    <div class="row2">
+      <div>
+        <label>Target Market</label>
+        <input type="text" id="f_market" placeholder="e.g. Tier 2/3 college students, India">
+      </div>
+      <div>
+        <label>Business Model</label>
+        <input type="text" id="f_model" placeholder="e.g. Freemium + exam-week packs">
+      </div>
+    </div>
+
+    <label>Traction so far</label>
+    <textarea id="f_traction" rows="2" placeholder="Users, revenue, growth, pilots, waitlist — whatever you've got."></textarea>
+
+    <div class="row2">
+      <div>
+        <label>Funding Ask (₹)</label>
+        <input type="number" id="f_ask" placeholder="e.g. 2000000">
+      </div>
+      <div>
+        <label>Equity Offered (%)</label>
+        <input type="number" id="f_equity" placeholder="e.g. 8">
+      </div>
+    </div>
+
+    <label>Founding Team</label>
+    <textarea id="f_team" rows="2" placeholder="Who's building this, and why are you the ones to do it?"></textarea>
+
+    <div class="actions">
+      <button class="btn" id="startBtn">Enter the Tank →</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: QUESTIONS -->
+  <section class="card hidden" id="step-questions">
+    <h2>The Sharks Have Questions</h2>
+    <div class="desc" id="qDesc">Answer honestly — vague answers get remembered.</div>
+    <div id="sharkList"></div>
+    <div class="actions">
+      <button class="btn secondary" id="backToForm">← Edit pitch</button>
+      <button class="btn" id="toScorecard">See the Scorecard →</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: SCORECARD -->
+  <section class="card hidden" id="step-scorecard">
+    <h2>Startup Scorecard</h2>
+    <div class="desc">Scored across five criteria the sharks care about most.</div>
+    <div class="score-grid" id="scoreGrid"></div>
+    <div class="actions">
+      <button class="btn secondary" id="backToQuestions">← Back</button>
+      <button class="btn" id="toDecision">Get the Verdict →</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: DECISION -->
+  <section class="card hidden" id="step-decision">
+    <h2>Investment Decision</h2>
+    <div id="verdictBox"></div>
+    <div id="verdictRows"></div>
+    <div class="actions">
+      <button class="btn secondary" id="backToScorecard">← Back</button>
+      <button class="btn" id="downloadReport">⬇ Download Pitch Report</button>
+      <button class="btn" id="toLeaderboard">Save to Leaderboard →</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: LEADERBOARD -->
+  <section class="card hidden" id="step-leaderboard">
+    <h2>Founder Leaderboard</h2>
+    <div class="desc">Every pitch simulated on this device, ranked by total score.</div>
+    <div id="leaderboardTable"></div>
+    <div class="actions">
+      <button class="btn secondary" id="resetBoard">Clear Leaderboard</button>
+      <button class="btn" id="pitchAgain">Pitch Another Startup</button>
+    </div>
+  </section>
+
+  <footer>AI Shark Tank Simulator — fully client-side, runs entirely in your browser. No data leaves this page (leaderboard is saved locally).</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const STEPS = ["step-form","step-questions","step-scorecard","step-decision","step-leaderboard"];
+  const stepTrack = document.getElementById("stepTrack");
+  STEPS.forEach((_,i)=>{
+    const d = document.createElement("div");
+    d.className = "step-dot" + (i===0 ? " active":"");
+    stepTrack.appendChild(d);
+  });
+
+  function showStep(id){
+    STEPS.forEach(s => document.getElementById(s).classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    const idx = STEPS.indexOf(id);
+    [...stepTrack.children].forEach((dot,i)=>{
+      dot.className = "step-dot" + (i===idx ? " active" : i<idx ? " done" : "");
+    });
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  const SHARKS = [
+    {key:"numbers", name:"Kavita Sharma", role:"The Numbers Shark", emoji:"📊",
+     questions:(d)=>[
+      `Your ask is ₹${fmt(d.ask)} for ${d.equity}% equity — that puts your valuation at ₹${fmt(valuationFromAsk(d.ask,d.equity))}. Walk me through why that number is fair.`,
+      `What does it actually cost you to acquire one paying customer, and how does that compare to what they pay you?`
+     ]},
+    {key:"market", name:"Arjun Verma", role:"The Market Shark", emoji:"🌍",
+     questions:(d)=>[
+      `You're targeting "${d.market || 'this market'}" — how big is that market really, and why won't a bigger player just crush you?`,
+      `Who's the closest competitor to "${d.name || 'your startup'}", and what stops a customer from just using them instead?`
+     ]},
+    {key:"people", name:"Meera Nair", role:"The People Shark", emoji:"🧑‍🤝‍🧑",
+     questions:(d)=>[
+      `Tell me honestly — why is your team the right one to solve "${truncate(d.problem,60) || 'this problem'}"?`,
+      `If I invest today, what's the single biggest risk that keeps you up at night?`
+     ]},
+    {key:"product", name:"Rahul Kapoor", role:"The Product Shark", emoji:"🛠️",
+     questions:(d)=>[
+      `Walk me through "${d.solution ? truncate(d.solution,70) : 'your product'}" — what happens in the first 60 seconds a user opens it?`,
+      `What's stopping someone from cloning this in three months?`
+     ]},
+    {key:"wildcard", name:"Zoya Khan", role:"The Wildcard Shark", emoji:"🎲",
+     questions:(d)=>[
+      `If you had to shut down one part of "${d.name || 'your startup'}" tomorrow to survive, what would you cut, and why?`,
+      `Convince me this isn't a feature — it's a company.`
+     ]}
+  ];
+
+  let data = {};
+  let answers = {};
+  let scores = {};
+  let decisions = [];
+
+  function fmt(n){ n = Number(n)||0; return n.toLocaleString('en-IN'); }
+  function truncate(s,n){ if(!s) return ""; return s.length>n ? s.slice(0,n)+"…" : s; }
+  function valuationFromAsk(ask,equity){
+    ask = Number(ask)||0; equity = Number(equity)||1;
+    if(equity<=0) equity = 1;
+    return Math.round(ask / (equity/100));
+  }
+  function seededRandom(seedStr){
+    let h = 0;
+    for(let i=0;i<seedStr.length;i++){ h = Math.imul(31,h) + seedStr.charCodeAt(i) | 0; }
+    return function(){
+      h = Math.imul(h ^ (h>>>15), 1 | h);
+      h = (h + Math.imul(h ^ (h>>>7), 61 | h)) ^ h;
+      return ((h ^ (h>>>14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---- STEP 1 -> 2 ----
+  document.getElementById("startBtn").addEventListener("click", function(){
+    data = {
+      name: document.getElementById("f_name").value.trim(),
+      tagline: document.getElementById("f_tagline").value.trim(),
+      problem: document.getElementById("f_problem").value.trim(),
+      solution: document.getElementById("f_solution").value.trim(),
+      market: document.getElementById("f_market").value.trim(),
+      model: document.getElementById("f_model").value.trim(),
+      traction: document.getElementById("f_traction").value.trim(),
+      ask: document.getElementById("f_ask").value.trim(),
+      equity: document.getElementById("f_equity").value.trim(),
+      team: document.getElementById("f_team").value.trim()
+    };
+    if(!data.name || !data.problem || !data.solution){
+      alert("Please fill in at least your startup name, problem, and solution before entering the tank.");
+      return;
+    }
+    buildQuestions();
+    showStep("step-questions");
+  });
+
+  function buildQuestions(){
+    const list = document.getElementById("sharkList");
+    list.innerHTML = "";
+    answers = {};
+    SHARKS.forEach(shark=>{
+      const qs = shark.questions(data);
+      const div = document.createElement("div");
+      div.className = "shark";
+      div.innerHTML = `
+        <div class="avatar">${shark.emoji}</div>
+        <div class="body">
+          <div class="name">${shark.name}</div>
+          <div class="role">${shark.role}</div>
+          ${qs.map((q,i)=>`
+            <div class="q">${q}</div>
+            <textarea data-shark="${shark.key}" data-qi="${i}" placeholder="Your answer..."></textarea>
+            <div style="height:8px"></div>
+          `).join("")}
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  document.getElementById("backToForm").addEventListener("click", ()=> showStep("step-form"));
+
+  document.getElementById("toScorecard").addEventListener("click", function(){
+    document.querySelectorAll("#sharkList textarea").forEach(t=>{
+      const key = t.dataset.shark + "_" + t.dataset.qi;
+      answers[key] = t.value.trim();
+    });
+    computeScores();
+    renderScorecard();
+    showStep("step-scorecard");
+  });
+
+  // ---- SCORING ----
+  function computeScores(){
+    const rand = seededRandom((data.name||"startup") + (data.ask||"") + (data.equity||""));
+    function scoreFromText(text, weight){
+      const len = (text||"").trim().length;
+      let base = Math.min(6, len/40); // up to 6 points from substance
+      base += rand()*2.5; // variability
+      base = Math.min(10, Math.max(1, base + weight));
+      return Math.round(base*10)/10;
+    }
+    const answerText = Object.values(answers).join(" ");
+    scores = {
+      market: scoreFromText(data.market + " " + data.problem, 1),
+      team: scoreFromText(data.team, 1),
+      product: scoreFromText(data.solution, 1.2),
+      traction: scoreFromText(data.traction, 0.5),
+      financials: scoreFromText(answerText, 0.8)
+    };
+  }
+
+  function renderScorecard(){
+    const grid = document.getElementById("scoreGrid");
+    const labels = {market:"Market Size", team:"Team", product:"Product", traction:"Traction", financials:"Financials & Answers"};
+    grid.innerHTML = Object.keys(scores).map(k=>`
+      <div class="score-item">
+        <div class="label">${labels[k]}</div>
+        <div class="num">${scores[k].toFixed(1)}<span style="font-size:14px;color:var(--muted)">/10</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${scores[k]*10}%"></div></div>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("backToQuestions").addEventListener("click", ()=> showStep("step-questions"));
+
+  // ---- DECISION ----
+  document.getElementById("toDecision").addEventListener("click", function(){
+    computeDecisions();
+    renderDecision();
+    showStep("step-decision");
+  });
+  document.getElementById("backToScorecard").addEventListener("click", ()=> showStep("step-scorecard"));
+
+  function avgScore(){
+    const vals = Object.values(scores);
+    return vals.reduce((a,b)=>a+b,0)/vals.length;
+  }
+
+  function computeDecisions(){
+    const rand = seededRandom("decision_" + (data.name||"") );
+    const avg = avgScore();
+    decisions = SHARKS.map(shark=>{
+      const swing = (rand()-0.5)*2.2; // shark-specific variance
+      const personalScore = avg + swing;
+      const invests = personalScore >= 6.3;
+      let reason;
+      if(invests){
+        const reasons = [
+          `Strong enough on ${topStrength()} — I'm in, but I want board visibility.`,
+          `The ${topStrength()} numbers work for me. I'll back this.`,
+          `Not perfect, but ${topStrength()} is real. I'm in.`
+        ];
+        reason = reasons[Math.floor(rand()*reasons.length)];
+      } else {
+        const reasons = [
+          `${weakestArea()} is too thin for me right now. I'm out.`,
+          `I need more proof on ${weakestArea()} before I write a check. I'm out.`,
+          `The ${weakestArea()} score worries me too much. I'm out.`
+        ];
+        reason = reasons[Math.floor(rand()*reasons.length)];
+      }
+      return {shark, invests, reason, personalScore: Math.max(1,Math.min(10,personalScore))};
+    });
+  }
+
+  function topStrength(){
+    const labels = {market:"the market opportunity", team:"the founding team", product:"the product", traction:"early traction", financials:"the numbers"};
+    const key = Object.keys(scores).reduce((a,b)=> scores[a]>scores[b]?a:b);
+    return labels[key];
+  }
+  function weakestArea(){
+    const labels = {market:"market sizing", team:"team depth", product:"product maturity", traction:"traction", financials:"the financial story"};
+    const key = Object.keys(scores).reduce((a,b)=> scores[a]<scores[b]?a:b);
+    return labels[key];
+  }
+
+  function renderDecision(){
+    const invCount = decisions.filter(d=>d.invests).length;
+    const avg = avgScore();
+    const valuation = valuationFromAsk(data.ask, data.equity);
+    const recommendedFunding = Math.round((Number(data.ask)||0) * (0.6 + (avg/10)*0.6));
+
+    const box = document.getElementById("verdictBox");
+    let headline, sub2;
+    if(invCount >= 3){
+      headline = `🦈 DEAL — ${invCount} of 5 Sharks Are In`;
+      sub2 = `The tank believes in ${data.name || "your startup"}. Time to negotiate terms.`;
+    } else if(invCount >= 1){
+      headline = `🤝 Partial Interest — ${invCount} of 5 Sharks Are In`;
+      sub2 = `Not unanimous, but there's a real deal on the table.`;
+    } else {
+      headline = `❌ NO DEAL — All Sharks Passed`;
+      sub2 = `Sharpen the pitch and come back with stronger proof.`;
+    }
+
+    box.innerHTML = `
+      <div class="big-verdict">
+        <div class="headline">${headline}</div>
+        <div class="sub2">${sub2}</div>
+        <div class="metrics">
+          <div class="m"><div class="v">${avg.toFixed(1)}/10</div><div class="l">Avg. Score</div></div>
+          <div class="m"><div class="v">₹${fmt(valuation)}</div><div class="l">Implied Valuation</div></div>
+          <div class="m"><div class="v">₹${fmt(recommendedFunding)}</div><div class="l">Recommended Funding</div></div>
+        </div>
+      </div>
+    `;
+
+    const rows = document.getElementById("verdictRows");
+    rows.innerHTML = decisions.map(d=>`
+      <div class="verdict-row">
+        <div>
+          <div class="who">${d.shark.emoji} ${d.shark.name} <span class="pill ${d.invests?'in':'out'}">${d.invests?'IN':'OUT'}</span></div>
+          <div class="reason">${d.reason}</div>
+        </div>
+        <div style="text-align:right; font-family:var(--serif); color:var(--gold-soft); font-size:18px;">${d.personalScore.toFixed(1)}</div>
+      </div>
+    `).join("");
+  }
+
+  // ---- DOWNLOAD REPORT ----
+  document.getElementById("downloadReport").addEventListener("click", function(){
+    const avg = avgScore();
+    const valuation = valuationFromAsk(data.ask, data.equity);
+    const invCount = decisions.filter(d=>d.invests).length;
+    let report = `AI SHARK TANK SIMULATOR — PITCH REPORT\n`;
+    report += `=`.repeat(44) + `\n\n`;
+    report += `Startup: ${data.name}\nTagline: ${data.tagline}\n\n`;
+    report += `Problem: ${data.problem}\nSolution: ${data.solution}\n`;
+    report += `Market: ${data.market}\nBusiness Model: ${data.model}\n`;
+    report += `Traction: ${data.traction}\nTeam: ${data.team}\n\n`;
+    report += `Ask: Rs.${fmt(data.ask)} for ${data.equity}% equity\n`;
+    report += `Implied Valuation: Rs.${fmt(valuation)}\n\n`;
+    report += `SCORECARD\n` + `-`.repeat(20) + `\n`;
+    Object.keys(scores).forEach(k=> report += `${k}: ${scores[k].toFixed(1)}/10\n`);
+    report += `Average: ${avg.toFixed(1)}/10\n\n`;
+    report += `SHARK DECISIONS (${invCount}/5 IN)\n` + `-`.repeat(20) + `\n`;
+    decisions.forEach(d=> report += `${d.shark.name} (${d.shark.role}): ${d.invests?'IN':'OUT'} — ${d.reason}\n`);
+    report += `\nQ&A TRANSCRIPT\n` + `-`.repeat(20) + `\n`;
+    SHARKS.forEach(shark=>{
+      shark.questions(data).forEach((q,i)=>{
+        report += `\n[${shark.name}] ${q}\n> ${answers[shark.key+"_"+i] || "(no answer given)"}\n`;
+      });
+    });
+    report += `\nGenerated by AI Shark Tank Simulator.\n`;
+
+    const blob = new Blob([report], {type:"text/plain"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (data.name || "pitch").replace(/\s+/g,"_") + "_shark_tank_report.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  // ---- LEADERBOARD ----
+  const LB_KEY = "shark_tank_leaderboard_v1";
+
+  document.getElementById("toLeaderboard").addEventListener("click", function(){
+    saveToLeaderboard();
+    renderLeaderboard();
+    showStep("step-leaderboard");
+  });
+
+  function saveToLeaderboard(){
+    let board = [];
+    try{ board = JSON.parse(localStorage.getItem(LB_KEY)) || []; }catch(e){ board = []; }
+    const avg = avgScore();
+    const invCount = decisions.filter(d=>d.invests).length;
+    board.push({
+      name: data.name || "Unnamed Startup",
+      avg: Math.round(avg*10)/10,
+      invCount,
+      valuation: valuationFromAsk(data.ask, data.equity),
+      date: new Date().toLocaleDateString()
+    });
+    board.sort((a,b)=> b.avg - a.avg);
+    localStorage.setItem(LB_KEY, JSON.stringify(board));
+  }
+
+  function renderLeaderboard(){
+    let board = [];
+    try{ board = JSON.parse(localStorage.getItem(LB_KEY)) || []; }catch(e){ board = []; }
+    const el = document.getElementById("leaderboardTable");
+    if(board.length === 0){
+      el.innerHTML = `<div class="empty">No pitches yet. Simulate one to appear here.</div>`;
+      return;
+    }
+    el.innerHTML = `
+      <table>
+        <thead><tr><th>#</th><th>Startup</th><th>Avg Score</th><th>Sharks In</th><th>Valuation</th><th>Date</th></tr></thead>
+        <tbody>
+          ${board.map((b,i)=>`
+            <tr>
+              <td>${i+1}</td>
+              <td>${b.name}</td>
+              <td>${b.avg.toFixed(1)}/10</td>
+              <td>${b.invCount}/5</td>
+              <td>₹${fmt(b.valuation)}</td>
+              <td>${b.date}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  document.getElementById("resetBoard").addEventListener("click", function(){
+    if(confirm("Clear the entire leaderboard? This can't be undone.")){
+      localStorage.removeItem(LB_KEY);
+      renderLeaderboard();
+    }
+  });
+
+  document.getElementById("pitchAgain").addEventListener("click", function(){
+    ["f_name","f_tagline","f_problem","f_solution","f_market","f_model","f_traction","f_ask","f_equity","f_team"]
+      .forEach(id=> document.getElementById(id).value = "");
+    showStep("step-form");
+  });
+
+})();
+</script>
+</body>
+</html>
